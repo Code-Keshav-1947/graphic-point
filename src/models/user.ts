@@ -5,6 +5,7 @@ export interface IUser extends Document {
   email: string;
   phone?: string;
   password?: string;
+  image?: string;
   isAdmin: boolean;
   createdAt: Date;
   updatedAt: Date;
@@ -31,8 +32,14 @@ const UserSchema = new Schema<IUser>(
     },
     password: {
       type: String,
-      required: [true, "Password is required"],
+      required: function (this: IUser) {
+        return !this.password && this.isNew ? false : false;
+      },
       select: false,
+    },
+    image: {
+      type: String,
+      trim: true,
     },
     isAdmin: {
       type: Boolean,

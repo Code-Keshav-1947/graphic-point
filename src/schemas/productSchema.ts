@@ -38,4 +38,7 @@ export const ProductCreateSchema = z.object({
   isActive: z.boolean().default(true),
 });
 
+export const ProductUpdateSchema = ProductCreateSchema.partial();
+
 export type ProductCreateInput = z.infer<typeof ProductCreateSchema>;
+export type ProductUpdateInput = z.infer<typeof ProductUpdateSchema>;
