@@ -1,24 +1,20 @@
+// src/lib/auth.ts
 import NextAuth from "next-auth";
-import GoogleProvider from "next-auth/providers/google";
+import { authConfig } from "@/auth.config";
 import connectDB from "./dbConnect";
 import User from "@/models/user";
 
 export const { handlers, auth, signIn, signOut } = NextAuth({
-  session: {
-    strategy: "jwt",
-  },
-  providers: [
-    GoogleProvider({
-      clientId: process.env.GOOGLE_CLIENT_ID!,
-      clientSecret: process.env.GOOGLE_CLIENT_SECRET!,
-    }),
-  ],
+  ...authConfig,
   callbacks: {
+    ...authConfig.callbacks,
+
     async signIn({ user, account }) {
       if (account?.provider === "google" && user.email) {
         await connectDB();
         const normalizedEmail = user.email.toLowerCase().trim();
         const fallbackName = user.name || normalizedEmail.split("@")[0];
+
         await User.findOneAndUpdate(
           { email: normalizedEmail },
           {
@@ -36,6 +32,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
       }
       return true;
     },
+
     async jwt({ token, user }) {
       if (user?.email) {
         await connectDB();
@@ -47,13 +44,14 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
           token.isAdmin = dbUser.isAdmin;
         }
       }
-
       return token;
     },
+
     async session({ session, token }) {
       if (session.user) {
-        session.user.id = token.id as string;
-        session.user.isAdmin = token.isAdmin || false;
+        session.user.id = (token.id as string) ?? "";
+        session.user.isAdmin =
+          typeof token.isAdmin === "boolean" ? token.isAdmin : false;
       }
       return session;
     },
