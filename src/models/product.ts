@@ -120,7 +120,6 @@ const OrderSchema = new Schema<IOrder>(
       type: String,
       required: [true, "Order number is required"],
       unique: true,
-      index: true,
       trim: true,
     },
     user: {
@@ -212,11 +211,12 @@ const OrderSchema = new Schema<IOrder>(
     },
   },
   {
-    timestamps: true, // Automatically manages createdAt and updatedAt
+    timestamps: true,
   },
 );
 
-// Guard against model recompilation during Next.js hot reload
+OrderSchema.index({ user: 1, createdAt: -1 });
+
 const Order: Model<IOrder> =
   mongoose.models.Order || mongoose.model<IOrder>("Order", OrderSchema);
 
